@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Tesoro del Capitán Cookies - Versión Nocturna</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0a0a2e 0%, #16213e 30%, #1a1a3e 60%, #0d1b2a 100%);
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Estrellas */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+            box-shadow: 0 0 var(--glow) var(--glow-spread) rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { 
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.5);
+                box-shadow: 0 0 8px 4px rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        .shooting-star {
+            position: fixed;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+            animation: shoot 3s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .shooting-star:nth-child(1) {
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        .shooting-star:nth-child(2) {
+            top: 40%;
+            animation-delay: 5s;
+            animation-duration: 4s;
+        }
+
+        .shooting-star:nth-child(3) {
+            top: 60%;
+            animation-delay: 10s;
+            animation-duration: 2.5s;
+        }
+
+        @keyframes shoot {
+            0% { 
+                left: -100px;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            30% {
+                opacity: 0;
+            }
+            100% { 
+                left: 110%;
+                opacity: 0;
+            }
+        }
+
+        /* Luna */
+        .moon {
+            position: fixed;
+            top: 50px;
+            right: 80px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #FFF8DC, #FFD700);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 60px 20px rgba(255, 215, 0, 0.3),
+                0 0 120px 40px rgba(255, 215, 0, 0.15),
+                0 0 200px 60px rgba(255, 215, 0, 0.1);
+            z-index: 1;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { 
+                box-shadow: 0 0 60px 20px rgba(255, 215, 0, 0.3), 0 0 120px 40px rgba(255, 215, 0, 0.15);
+            }
+            50% { 
+                box-shadow: 0 0 80px 30px rgba(255, 215, 0, 0.5), 0 0 150px 60px rgba(255, 215, 0, 0.25);
+            }
+        }
+
+        /* Olas del mar nocturno */
+        .ocean {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(180deg, transparent 0%, #0a1628 50%, #060f1e 100%);
+            z-index: 1;
+        }
+
+        .waves {
+            position: absolute;
+            bottom: 180px;
+            width: 100%;
+            height: 100px;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M0,40 C150,80 300,0 450,40 C600,80 750,0 900,40 C1050,80 1200,40 1200,40 L1200,120 L0,120 Z' fill='%231a2a4a' opacity='0.8'/%3E%3C/svg%3E") repeat-x;
+            background-size: 600px 100px;
+            animation: wave 8s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            bottom: 15px;
+            opacity: 0.5;
+            animation: wave 10s linear infinite reverse;
+            background-size: 800px 100px;
+        }
+
+        .wave:nth-child(3) {
+            bottom: 30px;
+            opacity: 0.3;
+            animation: wave 6s linear infinite;
+            background-size: 700px 100px;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Reflejo de luna en el mar */
+        .moon-reflection {
+            position: fixed;
+            bottom: 100px;
+            right: 80px;
+            width: 8px;
+            height: 150px;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.6), transparent);
+            z-index: 2;
+            animation: reflection 3s ease-in-out infinite;
+            transform-origin: top;
+            border-radius: 50%;
+        }
+
+        @keyframes reflection {
+            0%, 100% { 
+                transform: scaleY(1) translateX(0);
+                opacity: 0.6;
+            }
+            50% { 
+                transform: scaleY(1.3) translateX(5px);
+                opacity: 0.8;
+            }
+        }
+
+        /* Playa nocturna */
+        .beach {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(180deg, #2a1f3d 0%, #1a1228 30%, #150e20 60%, #0d0815 100%);
+            z-index: 0;
+            border-top: 3px solid #3a2a4a;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.05) 2px, transparent 2px),
+                radial-gradient(circle at 60% 40%, rgba(255,255,255,0.03) 3px, transparent 3px),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.04) 2px, transparent 2px),
+                radial-gradient(circle at 40% 20%, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100px 100px, 80px 80px, 120px 120px, 90px 90px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.4);
+        }
+
+        .beach-texture {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.03) 4px),
+                radial-gradient(ellipse at 50% 0%, rgba(100, 80, 150, 0.2) 0%, transparent 60%);
+        }
+
+        /* Nubes nocturnas */
+        .clouds {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(30, 30, 60, 0.6);
+            border-radius: 100px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            backdrop-filter: blur(2px);
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(30, 30, 60, 0.6);
+            border-radius: 50%;
+        }
+
+        .cloud1 {
+            width: 120px;
+            height: 50px;
+            top: 30px;
+            animation: moveClouds 30s linear infinite;
+        }
+        .cloud1::before {
+            width: 70px;
+            height: 70px;
+            top: -35px;
+            left: 20px;
+        }
+        .cloud1::after {
+            width: 90px;
+            height: 60px;
+            top: -25px;
+            right: 20px;
+        }
+
+        .cloud2 {
+            width: 150px;
+            height: 60px;
+            top: 80px;
+            animation: moveClouds 35s linear infinite 8s;
+        }
+        .cloud2::before {
+            width: 80px;
+            height: 80px;
+            top: -40px;
+            left: 30px;
+        }
+        .cloud2::after {
+            width: 100px;
+            height: 70px;
+            top: -30px;
+            right: 25px;
+        }
+
+        @keyframes moveClouds {
+            0% { left: -200px; }
+            100% { left: 100%; }
+        }
+
+        /* Contenedor principal */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Estilo mapa del tesoro nocturno */
+        .map {
+            background: linear-gradient(45deg, #2a1a3a 0%, #3a2a4a 20%, #1a0a2a 40%, #2a1a3a 60%, #1a0a2a 80%, #2a1a3a 100%);
+            padding: 50px 40px;
+            border-radius: 15px;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.7),
+                inset 0 0 50px rgba(100, 80, 150, 0.2),
+                0 0 0 15px #2a1a3a,
+                0 0 0 18px #1a0a2a,
+                0 0 0 22px #2a1a3a,
+                0 0 40px rgba(200, 150, 255, 0.3);
+            max-width: 650px;
+            width: 90%;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(200, 180, 220, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, rgba(200, 180, 220, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            border: 3px solid #4a3a5a;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .map::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 2px dashed #4a3a5a;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .map-title {
+            text-align: center;
+            font-size: 2.5em;
+            color: #FFD700;
+            text-shadow: 
+                0 0 10px #FFD700,
+                0 0 20px #FFA500,
+                0 0 40px #FF8C00,
+                3px 3px 0 #2a1a3a;
+            margin-bottom: 30px;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+
+        .riddle-box {
+            background: rgba(20, 10, 40, 0.9);
+            border: 2px solid #4a3a5a;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 
+                inset 0 0 20px rgba(100, 80, 150, 0.2),
+                0 0 30px rgba(150, 100, 200, 0.2);
+            position: relative;
+        }
+
+        .riddle-box::before {
+            content: '🌙';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            filter: drop-shadow(0 0 10px #FFD700);
+        }
+
+        .riddle-text {
+            font-size: 1.3em;
+            color: #E0D0FF;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(200, 150, 255, 0.5);
+        }
+
+        .pirate-instruction {
+            text-align: center;
+            color: #C0A0FF;
+            font-size: 1em;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(100, 80, 150, 0.2);
+            border-radius: 8px;
+            border-left: 4px solid #FFD700;
+            text-shadow: 0 0 5px rgba(200, 150, 255, 0.3);
+        }
+
+        .input-label {
+            font-size: 1.1em;
+            color: #E0D0FF;
+            text-align: center;
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(200, 150, 255, 0.5);
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            border: 3px solid #4a3a5a;
+            border-radius: 50px;
+            background: #1a0a2a;
+            color: #FFD700;
+            text-align: center;
+            font-family: 'Georgia', serif;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 
+                inset 0 3px 10px rgba(0,0,0,0.3),
+                0 0 15px rgba(150, 100, 200, 0.3);
+        }
+
+        .password-input:focus {
+            border-color: #FFD700;
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.5),
+                0 0 40px rgba(255, 215, 0, 0.3);
+            transform: scale(1.02);
+        }
+
+        .password-input::placeholder {
+            color: #6a5a7a;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(180deg, #4a3a5a 0%, #2a1a3a 100%);
+            color: #FFD700;
+            border: 2px solid #FFD700;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 5px 15px rgba(0,0,0,0.5),
+                0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(180deg, #5a4a6a 0%, #3a2a4a 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.6),
+                0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: none;
+        }
+
+        .error {
+            background: rgba(244, 67, 54, 0.3);
+            color: #FF8A80;
+            border: 2px solid #F44336;
+            display: block;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Modal de éxito */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a0a2a 0%, #2a1a3a 50%, #1a0a2a 100%);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: 
+                0 0 50px rgba(255, 215, 0, 0.8),
+                0 0 100px rgba(255, 215, 0, 0.4),
+                0 0 150px rgba(255, 165, 0, 0.3),
+                0 20px 60px rgba(0,0,0,0.7);
+            border: 3px solid #FFD700;
+            animation: modalPop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow: hidden;
+        }
+
+        /* Efecto de galletas doradas flotando */
+        .modal-content::after {
+            content: '🍪';
+            position: absolute;
+            font-size: 40px;
+            animation: floatCookie 3s ease-in-out infinite;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        @keyframes floatCookie {
+            0%, 100% { 
+                top: -20px;
+                right: 20px;
+                transform: rotate(0deg);
+            }
+            25% {
+                top: 30px;
+                right: 50px;
+                transform: rotate(15deg);
+            }
+            50% {
+                top: 10px;
+                right: 80px;
+                transform: rotate(-10deg);
+            }
+            75% {
+                top: 40px;
+                right: 30px;
+                transform: rotate(5deg);
+            }
+        }
+
+        @keyframes modalPop {
+            0% { 
+                transform: scale(0.3) rotate(-10deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% { 
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 3em;
+            color: #FFD700;
+            text-shadow: 
+                0 0 20px #FFD700,
+                0 0 40px #FFA500,
+                0 0 60px #FF8C00;
+            margin-bottom: 20px;
+            font-weight: bold;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px #FFD700, 0 0 40px #FFA500;
+            }
+            50% { 
+                text-shadow: 0 0 30px #FFD700, 0 0 60px #FFA500, 0 0 80px #FF8C00;
+            }
+        }
+
+        .modal-text {
+            font-size: 1.2em;
+            color: #E0D0FF;
+            line-height: 1.8;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 2px solid #FFD700;
+            box-shadow: 
+                inset 0 0 20px rgba(255, 215, 0, 0.1),
+                0 0 30px rgba(255, 215, 0, 0.2);
+            text-shadow: 0 0 5px rgba(200, 150, 255, 0.3);
+        }
+
+        .cookie-emphasis {
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 0 0 15px #FFD700;
+            font-size: 1.1em;
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
+            color: #1a0a2a;
+            border: 2px solid #FFD700;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .close-modal:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            background: linear-gradient(180deg, #FFE44D 0%, #FFB833 100%);
+        }
+
+        /* Galletas flotantes en el modal */
+        .cookie-float {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            animation: cookieFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cookieFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(15deg); }
+            75% { transform: translateY(-40px) rotate(-15deg); }
+        }
+
+        /* Elementos decorativos del mapa */
+        .decoration {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .decoration-1 { top: 10px; left: 10px; }
+        .decoration-2 { top: 10px; right: 10px; }
+        .decoration-3 { bottom: 10px; left: 10px; }
+        .decoration-4 { bottom: 10px; right: 10px; }
+
+        /* Barco pirata nocturno */
+        .ship {
+            position: fixed;
+            bottom: 120px;
+            left: -100px;
+            font-size: 40px;
+            animation: sail 25s linear infinite;
+            z-index: 5;
+            filter: drop-shadow(0 0 10px rgba(100, 150, 255, 0.5));
+        }
+
+        @keyframes sail {
+            0% { left: -100px; transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+            100% { left: 110%; transform: rotate(-3deg); }
+        }
+
+        /* Gaviotas nocturnas */
+        .seagull {
+            position: fixed;
+            font-size: 20px;
+            z-index: 3;
+            animation: flyGull 18s linear infinite;
+            filter: brightness(0.7);
+        }
+
+        @keyframes flyGull {
+            0% { transform: translate(-100px, 100px) rotate(0deg); }
+            25% { transform: translate(25vw, -50px) rotate(-10deg); }
+            50% { transform: translate(50vw, 50px) rotate(5deg); }
+            75% { transform: translate(75vw, -30px) rotate(-5deg); }
+            100% { transform: translate(110vw, 100px) rotate(10deg); }
+        }
+
+        /* Destellos y partículas doradas */
+        .sparkles {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 20px;
+            animation: sparkleAnimation 2s ease-out forwards;
+            filter: drop-shadow(0 0 10px #FFD700);
+        }
+
+        @keyframes sparkleAnimation {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Efecto de lluvia de galletas */
+        .cookie-rain {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: cookieDrop 4s linear forwards;
+        }
+
+        @keyframes cookieDrop {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .map {
+                padding: 30px 20px;
+            }
+            .map-title {
+                font-size: 1.8em;
+            }
+            .riddle-text {
+                font-size: 1.1em;
+            }
+            .modal-content {
+                padding: 25px;
+                margin: 20px;
+            }
+            .modal-title {
+                font-size: 2em;
+            }
+            .moon {
+                width: 70px;
+                height: 70px;
+                top: 30px;
+                right: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Estrellas generadas dinámicamente -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- Estrellas fugaces -->
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+
+    <!-- Luna -->
+    <div class="moon"></div>
+    <div class="moon-reflection"></div>
+
+    <!-- Nubes nocturnas -->
+    <div class="clouds">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+    </div>
+
+    <!-- Gaviotas -->
+    <div class="seagull" style="top: 10%;">🕊️</div>
+    <div class="seagull" style="top: 20%; animation-delay: 6s;">🕊️</div>
+
+    <!-- Barco pirata -->
+    <div class="ship">⛵</div>
+
+    <!-- Olas -->
+    <div class="ocean">
+        <div class="waves">
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="wave"></div>
+        </div>
+    </div>
+
+    <!-- Playa nocturna -->
+    <div class="beach">
+        <div class="beach-texture"></div>
+    </div>
+
+    <!-- Modal de éxito -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <!-- Galletas flotantes decorativas -->
+            <div class="cookie-float" style="top: 10px; left: 20px; animation-delay: 0s;">🍪</div>
+            <div class="cookie-float" style="top: 30px; right: 30px; animation-delay: 1s;">🍪</div>
+            <div class="cookie-float" style="bottom: 40px; left: 15px; animation-delay: 2s;">🍪</div>
+            <div class="cookie-float" style="bottom: 20px; right: 25px; animation-delay: 0.5s;">🍪</div>
+            
+            <div class="modal-title">🏆 ¡CORRECTO! 🏆</div>
+            <div class="modal-text">
+                <p style="margin-bottom: 15px;">
+                    <span class="cookie-emphasis">El Capitán Cookies está orgulloso.</span>
+                </p>
+                <p style="margin-bottom: 15px;">
+                    El tesoro no estaba en un cofre lejano, sino donde todo comenzó.
+                </p>
+                <p style="margin-bottom: 15px; font-size: 1.1em;">
+                    Vayan de inmediato a su puerto base, al aula donde recibieron su primer mapa.
+                </p>
+                <p style="font-size: 1.2em; font-weight: bold; color: #FFD700; text-shadow: 0 0 20px #FFD700;">
+                    ¡A 5to. Primaria, grumetes, y reclamen su recompensa!
+                </p>
+                <div style="margin-top: 20px; font-size: 2em;">
+                    🍪🏴‍☠️🗺️✨
+                </div>
+            </div>
+            <button class="close-modal" onclick="closeModal()">
+                ⚓ ¡A 5TO. PRIMARIA! ⚓
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="map">
+            <!-- Decoraciones -->
+            <div class="decoration decoration-1">⚓</div>
+            <div class="decoration decoration-2">🌙</div>
+            <div class="decoration decoration-3">⭐</div>
+            <div class="decoration decoration-4">🍪</div>
+
+            <!-- Título -->
+            <h1 class="map-title">🏴‍☠️ EL TESORO DEL<br>CAPITÁN COOKIES 🍪</h1>
+
+            <!-- Acertijo final -->
+            <div class="riddle-box">
+                <p class="riddle-text">
+                    Grumetes, la última contraseña...<br>
+                    <span style="font-size: 1.1em; color: #FFD700;">Elige la palabra exacta que usaste en la Pista 4</span>
+                </p>
+                
+                <div class="pirate-instruction">
+                    🌙 ¡Arrr, grumetes! Es la prueba final...<br>
+                    Recuerden bien la Pista 4 para encontrar la palabra correcta.
+                </div>
+
+                <label class="input-label">🗝️ Palabra de la Pista 4:</label>
+                <input type="text" 
+                       class="password-input" 
+                       id="password" 
+                       placeholder="Escribe la palabra aquí..."
+                       autocomplete="off">
+                <button class="submit-btn" onclick="checkPassword()">
+                    🌟 REVELAR EL TESORO FINAL 🌟
+                </button>
+                <div class="message" id="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generar estrellas
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            const numberOfStars = 150;
+            
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 3 + 1;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = Math.random() * 3 + 2;
+                const delay = Math.random() * 3;
+                const glow = Math.random() * 3 + 2;
+                const spread = Math.random() * 2 + 1;
+                
+                star.style.cssText = `
+                    left: ${x}%;
+                    top: ${y}%;
+                    width: ${size}px;
+                    height: ${size}px;
+                    --duration: ${duration}s;
+                    --delay: ${delay}s;
+                    --glow: ${glow}px;
+                    --glow-spread: ${spread}px;
+                `;
+                
+                container.appendChild(star);
+            }
+        }
+
+        createStars();
+
+        function checkPassword() {
+            const password = document.getElementById('password').value.trim();
+            const messageDiv = document.getElementById('message');
+            const normalizedPassword = password.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            
+            // Respuestas correctas (acepta variaciones)
+            const correctAnswers = ['señal', 'senal', 'letrero'];
+            
+            messageDiv.className = 'message';
+            
+            if (password === '') {
+                messageDiv.textContent = '⚠️ ¡Debes escribir una palabra, grumete!';
+                messageDiv.className = 'message error';
+                return;
+            }
+            
+            if (correctAnswers.includes(normalizedPassword)) {
+                // Mostrar el modal de éxito
+                showSuccessModal();
+                
+                // Limpiar el input y mensaje
+                document.getElementById('password').value = '';
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+                
+                // Crear efectos especiales
+                createSparkles();
+                createCookieRain();
+                createGoldenConfetti();
+            } else {
+                messageDiv.textContent = '❌ ¡Arrr! Esa no es la palabra correcta de la Pista 4. ¡Una pista más!';
+                messageDiv.className = 'message error';
+                
+                // Hacer shake en el input
+                const input = document.getElementById('password');
+                input.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    input.style.animation = '';
+                }, 500);
+            }
+        }
+
+        function showSuccessModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.add('active');
+            
+            // Efecto de sonido de victoria
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Nota de victoria
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do, Mi, Sol, Do
+                notes.forEach((freq, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + index * 0.2);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.2 + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime + index * 0.2);
+                    oscillator.stop(audioContext.currentTime + index * 0.2 + 0.3);
+                });
+            } catch (e) {
+                // Silenciosamente ignorar
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.remove('active');
+        }
+
+        // Destellos brillantes
+        function createSparkles() {
+            const sparklesContainer = document.createElement('div');
+            sparklesContainer.className = 'sparkles';
+            sparklesContainer.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 1001;
+            `;
+            document.body.appendChild(sparklesContainer);
+            
+            const emojis = ['✨', '⭐', '💫', '🌟', '⚡', '🔮', '💎', '🍪', '🏆'];
+            
+            for (let i = 0; i < 40; i++) {
+                const sparkle = document.createElement('span');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                sparkle.style.cssText = `
+                    position: absolute;
+                    left: 50%;
+                    top: 50%;
+                    font-size: ${Math.random() * 25 + 15}px;
+                    --tx: ${(Math.random() - 0.5) * 500}px;
+                    --ty: ${(Math.random() - 0.5) * 500}px;
+                    animation-delay: ${Math.random() * 0.5}s;
+                `;
+                sparklesContainer.appendChild(sparkle);
+            }
+            
+            setTimeout(() => {
+                sparklesContainer.remove();
+            }, 2500);
+        }
+
+        // Lluvia de galletas doradas
+        function createCookieRain() {
+            const container = document.createElement('div');
+            container.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 1000;
+            `;
+            document.body.appendChild(container);
+            
+            for (let i = 0; i < 50; i++) {
+                const cookie = document.createElement('span');
+                cookie.className = 'cookie-rain';
+                cookie.textContent = '🍪';
+                cookie.style.cssText = `
+                    position: absolute;
+                    left: ${Math.random() * 100}%;
+                    top: -50px;
+                    font-size: ${Math.random() * 30 + 20}px;
+                    animation: cookieDrop ${Math.random() * 3 + 3}s linear ${Math.random() * 2}s forwards;
+                `;
+                container.appendChild(cookie);
+            }
+            
+            setTimeout(() => {
+                container.remove();
+            }, 6000);
+        }
+
+        // Confeti dorado
+        function createGoldenConfetti() {
+            const confettiContainer = document.createElement('div');
+            confettiContainer.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 1000;
+            `;
+            document.body.appendChild(confettiContainer);
+            
+            const emojis = ['🍪', '⭐', '💰', '🏆', '✨', '🎊', '💎', '🏴‍☠️', '🪙', '🌟', '🎉', '👑'];
+            
+            for (let i = 0; i < 70; i++) {
+                const confetti = document.createElement('span');
+                confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                confetti.style.cssText = `
+                    position: absolute;
+                    left: ${Math.random() * 100}%;
+                    top: -50px;
+                    font-size: ${Math.random() * 25 + 15}px;
+                    animation: goldenFall ${Math.random() * 3 + 2}s linear ${Math.random() * 2}s forwards;
+                    filter: drop-shadow(0 0 10px #FFD700);
+                `;
+                confettiContainer.appendChild(confetti);
+            }
+            
+            setTimeout(() => {
+                confettiContainer.remove();
+            }, 5000);
+        }
+
+        // Animación de caída dorada
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes goldenFall {
+                to {
+                    transform: translateY(100vh) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+            
+            @keyframes cookieDrop {
+                0% {
+                    transform: translateY(-100px) rotate(0deg) scale(1);
+                    opacity: 1;
+                }
+                50% {
+                    transform: translateY(50vh) rotate(360deg) scale(1.3);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(720deg) scale(0.5);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Permitir enviar con Enter
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Cerrar modal con Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Cerrar modal haciendo clic fuera
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
